@@ -1,4 +1,4 @@
-package com.witaloferreira.applytrack.entity;
+package com.witaloferreira.applytrack.enums;
 
 public enum ApplicationStatus {
     APPLIED,

@@ -1,5 +1,6 @@
 package com.witaloferreira.applytrack.entity;
 
+import com.witaloferreira.applytrack.enums.ApplicationStatus;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
