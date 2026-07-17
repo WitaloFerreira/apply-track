@@ -1,5 +1,7 @@
 package com.witaloferreira.applytrack.service;
 
+import com.witaloferreira.applytrack.dto.user.LoginResponse;
+import com.witaloferreira.applytrack.dto.user.UserLoginRequest;
 import com.witaloferreira.applytrack.dto.user.UserRequest;
 import com.witaloferreira.applytrack.dto.user.UserResponse;
 import com.witaloferreira.applytrack.entity.User;
@@ -13,11 +15,22 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper,  PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, UserMapper userMapper,  PasswordEncoder passwordEncoder,  TokenService tokenService) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.tokenService = tokenService;
+    }
+
+    private User findByEmail(String email) {
+         return userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    public UserResponse findById(Long id) {
+        User obj = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        return userMapper.toResponse(obj);
     }
 
     public Boolean existsByEmail(String email)  {
@@ -34,9 +47,13 @@ public class UserService {
         return  userMapper.toResponse(savedUser);
     }
 
-    public UserResponse findById(Long id) {
-        User obj = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
-        return userMapper.toResponse(obj);
+    public LoginResponse login(UserLoginRequest request) {
+        User user = findByEmail(request.email());
+        if(passwordEncoder.matches(request.password(), user.getPassword())) {
+            String token = tokenService.generateToken(user);
+            return new LoginResponse(token);
+        } else {
+            throw new RuntimeException("Invalid credentials");
+        }
     }
-
 }

@@ -1,5 +1,7 @@
 package com.witaloferreira.applytrack.controller;
 
+import com.witaloferreira.applytrack.dto.user.LoginResponse;
+import com.witaloferreira.applytrack.dto.user.UserLoginRequest;
 import com.witaloferreira.applytrack.dto.user.UserRequest;
 import com.witaloferreira.applytrack.dto.user.UserResponse;
 import com.witaloferreira.applytrack.service.UserService;
@@ -27,5 +29,11 @@ public class AuthController {
         UserResponse obj = userService.register(userRequest);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(obj.id()).toUri();
         return ResponseEntity.created(uri).body(obj);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@RequestBody @Valid UserLoginRequest request) {
+        LoginResponse response = userService.login(request);
+        return ResponseEntity.ok(response);
     }
 }

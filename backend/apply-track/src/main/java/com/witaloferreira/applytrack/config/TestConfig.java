@@ -21,7 +21,8 @@ public class TestConfig implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        User u1 = new User(null, "Ana Furtado", "ana@gmail.com", passwordEncoder.encode("test"), LocalDateTime.now());
+        User u1 = new User(null, "Ana Furtado", "ana@gmail.com", passwordEncoder.encode("teste90"), LocalDateTime.now());
         userRepository.save(u1);
+
     }
 }
