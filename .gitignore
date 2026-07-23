@@ -2,11 +2,14 @@
 backend/target/
 backend/*.class
 
-# Frontend
-#frontend/node_modules/
-#frontend/.env
-#frontend/dist/
-#frontend/.next/
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.eslintcache
+
+.env
+.env.*.local
+*.local
 
 # IDEs
 .idea/
