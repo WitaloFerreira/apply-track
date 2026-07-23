@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "tb_job_applications")
+@Table(name = "tb_job_application")
 public class JobApplication {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,6 +27,7 @@ public class JobApplication {
     @Column(nullable = false)
     private String jobTitle;
 
+    @Column(name = "job_url")
     private  String jobURL;
 
     @Enumerated(EnumType.STRING)

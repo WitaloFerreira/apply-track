@@ -33,7 +33,7 @@ public class SecurityFilter extends OncePerRequestFilter {
             if(!id.isEmpty()) {
                 var user = userRepository.findById(Long.parseLong(id)).orElseThrow(() -> new RuntimeException("User not found"));
 
-                var authentication = new UsernamePasswordAuthenticationToken(user, null, Collections.emptyList());
+                var authentication = new UsernamePasswordAuthenticationToken(user.getId().toString(), null, Collections.emptyList());
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
                 
