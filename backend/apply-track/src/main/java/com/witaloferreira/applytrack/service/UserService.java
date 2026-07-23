@@ -5,6 +5,9 @@ import com.witaloferreira.applytrack.dto.user.UserLoginRequest;
 import com.witaloferreira.applytrack.dto.user.UserRequest;
 import com.witaloferreira.applytrack.dto.user.UserResponse;
 import com.witaloferreira.applytrack.entity.User;
+import com.witaloferreira.applytrack.exception.EmailAlreadyExistsException;
+import com.witaloferreira.applytrack.exception.InvalidCredentialsException;
+import com.witaloferreira.applytrack.exception.ResourceNotFoundException;
 import com.witaloferreira.applytrack.mapper.UserMapper;
 import com.witaloferreira.applytrack.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,11 +28,11 @@ public class UserService {
     }
 
     private User findByEmail(String email) {
-         return userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+         return userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     public UserResponse findById(Long id) {
-        User obj = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        User obj = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         return userMapper.toResponse(obj);
     }
 
@@ -40,7 +43,7 @@ public class UserService {
     public UserResponse register(UserRequest userRequest) {
         User obj = userMapper.toEntity(userRequest);
         if(existsByEmail(obj.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new EmailAlreadyExistsException("Email already exists");
         }
         obj.setPassword(passwordEncoder.encode(obj.getPassword()));
         User savedUser = userRepository.save(obj);
@@ -53,7 +56,7 @@ public class UserService {
             String token = tokenService.generateToken(user);
             return new LoginResponse(token);
         } else {
-            throw new RuntimeException("Invalid credentials");
+            throw new InvalidCredentialsException("Invalid credentials");
         }
     }
 }

@@ -7,6 +7,8 @@ import com.witaloferreira.applytrack.dto.jobapplication.UpdateStatusRequest;
 import com.witaloferreira.applytrack.entity.JobApplication;
 import com.witaloferreira.applytrack.entity.StatusHistory;
 import com.witaloferreira.applytrack.enums.ApplicationStatus;
+import com.witaloferreira.applytrack.exception.ResourceNotFoundException;
+import com.witaloferreira.applytrack.exception.UnauthorizedAccessException;
 import com.witaloferreira.applytrack.mapper.JobApplicationMapper;
 import com.witaloferreira.applytrack.repository.JobApplicationRepository;
 import com.witaloferreira.applytrack.repository.StatusHistoryRepository;
@@ -31,12 +33,12 @@ public class JobApplicationService {
     }
 
     private JobApplication getApplicationOrThrow(Long id) {
-        return jobApplicationRepository.findById(id).orElseThrow(() -> new RuntimeException("Job Application With " + id + " Not Found"));
+        return jobApplicationRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Job Application With " + id + " Not Found"));
     }
 
     private void validateUserOwnsApplication(Long userId, JobApplication app) {
         if(!app.getUser().getId().equals(userId)) {
-            throw new RuntimeException("User not authorized to acess this application");
+            throw new UnauthorizedAccessException("User not authorized to acess this application");
         }
     }
 
@@ -53,7 +55,7 @@ public class JobApplicationService {
 
     public JobApplicationResponse create(JobApplicationRequest request, Long userId) {
         JobApplication obj = jobApplicationMapper.toEntity(request);
-        obj.setUser(userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User with id " + userId + " not found")));
+        obj.setUser(userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User with id " + userId + " not found")));
         obj.setStatus(ApplicationStatus.APPLIED);
         JobApplication savedObj = jobApplicationRepository.save(obj);
         return jobApplicationMapper.toResponse(savedObj);
