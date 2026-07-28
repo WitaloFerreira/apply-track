@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+
+@theme {
+  --font-sans: "JetBrains Mono", monospace;
+  
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-neon: #d4ff4f;
+  --color-secondary: #5a5a72;
+  --color-container: #111115;
+}
+
+.bg-grid {
+  background-color: #09090b; 
+  
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    
+  background-size: 40px 40px;
+}
