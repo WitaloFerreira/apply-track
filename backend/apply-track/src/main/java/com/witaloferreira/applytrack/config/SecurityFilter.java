@@ -5,6 +5,7 @@ import com.witaloferreira.applytrack.repository.UserRepository;
 import com.witaloferreira.applytrack.service.TokenService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -59,8 +60,13 @@ public class SecurityFilter extends OncePerRequestFilter {
 
     // método auxiliar para extrair o token do cabeçalho
     private String recoverToken(HttpServletRequest request) {
-        var authHeader = request.getHeader("Authorization");
-        if(authHeader == null) return null;
-        return authHeader.replace("Bearer ", "").trim();
+        if(request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if(cookie.getName().equals("token_jwt")) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
     }
 }

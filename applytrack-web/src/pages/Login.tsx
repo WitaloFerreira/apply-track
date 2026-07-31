@@ -16,8 +16,8 @@ export default function Login() {
     setIsLoading(true)
 
     try {
-      const data = await AuthService.login(email, password);
-      console.log("Sucess, Response:", data);
+      await AuthService.login(email, password);
+      console.log("Sucess");
 
       alert('Login efetuado com sucesso');
 

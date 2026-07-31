@@ -1,6 +1,5 @@
 package com.witaloferreira.applytrack.service;
 
-import com.witaloferreira.applytrack.dto.user.LoginResponse;
 import com.witaloferreira.applytrack.dto.user.UserLoginRequest;
 import com.witaloferreira.applytrack.dto.user.UserRequest;
 import com.witaloferreira.applytrack.dto.user.UserResponse;
@@ -50,11 +49,10 @@ public class UserService {
         return  userMapper.toResponse(savedUser);
     }
 
-    public LoginResponse login(UserLoginRequest request) {
+    public String login(UserLoginRequest request) {
         User user = findByEmail(request.email());
         if(passwordEncoder.matches(request.password(), user.getPassword())) {
-            String token = tokenService.generateToken(user);
-            return new LoginResponse(token);
+            return tokenService.generateToken(user);
         } else {
             throw new InvalidCredentialsException("Invalid credentials");
         }

@@ -25,7 +25,7 @@ public class TokenService {
             return JWT.create()
                     .withIssuer("applytrack")
                     .withSubject(user.getId().toString())
-                    .withExpiresAt(LocalDateTime.now(ZoneId.of("America/Sao_Paulo")).plusHours(2).toInstant(ZoneOffset.of("-03:00")))
+                    .withExpiresAt(LocalDateTime.now(ZoneId.of("America/Sao_Paulo")).plusHours(1).toInstant(ZoneOffset.of("-03:00")))
                     .sign(algorithm);
         }  catch (JWTCreationException e) {
             throw new RuntimeException("JWT creation exception", e);

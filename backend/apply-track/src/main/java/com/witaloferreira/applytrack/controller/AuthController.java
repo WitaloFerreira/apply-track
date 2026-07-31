@@ -1,11 +1,12 @@
 package com.witaloferreira.applytrack.controller;
 
-import com.witaloferreira.applytrack.dto.user.LoginResponse;
 import com.witaloferreira.applytrack.dto.user.UserLoginRequest;
 import com.witaloferreira.applytrack.dto.user.UserRequest;
 import com.witaloferreira.applytrack.dto.user.UserResponse;
 import com.witaloferreira.applytrack.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,8 +33,16 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody @Valid UserLoginRequest request) {
-        LoginResponse response = userService.login(request);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<?> login(@RequestBody @Valid UserLoginRequest request) {
+        String token = userService.login(request);
+
+        ResponseCookie cookie = ResponseCookie.from("token_jwt", token)
+                .httpOnly(true)
+                .secure(false) // pfv lembrar de mudar quando subir pra produção
+                .path("/")
+                .maxAge(3600)
+                .build();
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body("Login Success");
     }
 }
