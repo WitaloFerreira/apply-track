@@ -1,25 +1,33 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthHeader from "../components/AuthHeader";
 import Input from "../components/Input";
 import PasswordInput from "../components/PasswordInput";
 import AuthButton from "../components/AuthButton";
 import { AuthService } from "../services/authService";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  
+  const { loginState } = useAuth();
 
-  const handleLogin = async (e: React.SubmitEvent) => {
+  const navigate = useNavigate()
+
+  const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true)
 
     try {
       await AuthService.login(email, password);
-      console.log("Sucess");
+      
+      const user = await AuthService.me();
 
-      alert('Login efetuado com sucesso');
+      loginState(user);
+
+      navigate("/dashboard")
 
     } catch (error) {
       console.error('Error logging in', error);
