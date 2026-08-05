@@ -61,4 +61,16 @@ public class JobApplicationController {
         jobApplicationService.delete(applicationId, userId);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{applicationId}/advance")
+    public ResponseEntity<JobApplicationResponse> advanceStatus(@PathVariable Long applicationId, Authentication authentication) {
+        Long userId = Long.parseLong(authentication.getName());
+        return ResponseEntity.ok(jobApplicationService.advanceStatus(applicationId, userId));
+    }
+
+    @PatchMapping("/{applicationId}/reject")
+    public ResponseEntity<JobApplicationResponse> rejectStatus(@PathVariable Long applicationId, Authentication authentication) {
+        Long userId = Long.parseLong(authentication.getName());
+        return ResponseEntity.ok(jobApplicationService.reject(applicationId, userId));
+    }
 }

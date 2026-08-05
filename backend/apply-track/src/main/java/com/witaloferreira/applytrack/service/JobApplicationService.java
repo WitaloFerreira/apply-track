@@ -77,6 +77,29 @@ public class JobApplicationService {
         return jobApplicationMapper.toResponse(updatedObj);
     }
 
+    public JobApplicationResponse advanceStatus(Long applicationId, Long userId) {
+        JobApplication obj = getApplicationOrThrow(applicationId);
+        validateUserOwnsApplication(userId, obj);
+
+        switch (obj.getStatus()) {
+            case APPLIED -> obj.setStatus(ApplicationStatus.INTERVIEW);
+            case INTERVIEW -> obj.setStatus(ApplicationStatus.TECHNICAL_TEST);
+            case TECHNICAL_TEST -> obj.setStatus(ApplicationStatus.UNDER_REVIEW);
+            case UNDER_REVIEW -> obj.setStatus(ApplicationStatus.OFFER);
+        }
+
+        JobApplication updatedObj = jobApplicationRepository.save(obj);
+        return jobApplicationMapper.toResponse(updatedObj);
+    }
+
+    public JobApplicationResponse reject(Long applicationId, Long userId) {
+        JobApplication obj = getApplicationOrThrow(applicationId);
+        validateUserOwnsApplication(userId, obj);
+        obj.setStatus(ApplicationStatus.REJECTED);
+        JobApplication updatedObj = jobApplicationRepository.save(obj);
+        return jobApplicationMapper.toResponse(updatedObj);
+    }
+
     public void delete(Long applicationId, Long userId) {
         JobApplication obj = getApplicationOrThrow(applicationId);
         validateUserOwnsApplication(userId, obj);
