@@ -11,6 +11,8 @@ public record JobApplicationResponse(
         String jobURL,
         ApplicationStatus status,
         LocalDateTime applyDate,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        Long daysAgo,
+        Boolean hasFollowUp
 ) {
 }

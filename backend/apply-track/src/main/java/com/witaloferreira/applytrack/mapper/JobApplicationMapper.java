@@ -21,8 +21,10 @@ public interface JobApplicationMapper {
     @Mapping(target = "updatedAt", ignore = true)
     JobApplication toEntity(JobApplicationRequest jobApplicationRequest);
 
+    @Mapping(target = "daysAgo", expression = "java(ChronoUnit.DAYS.between(entity.getCreatedAt(), LocalDateTime.now()))")
+    @Mapping(target = "hasFollowUp", expression = "java(entity.getStatus() == ApplicationStatus.APPLIED && ChronoUnit.DAYS.between(entity.getCreatedAt(), LocalDateTime.now()) >= 14)")
     JobApplicationResponse toResponse(JobApplication jobApplication);
-
+    
     List<JobApplicationResponse> toResponseList(List<JobApplication> jobApplications);
 
     StatusHistoryResponse toHistoryResponse(StatusHistory statusHistory);

@@ -7,5 +7,4 @@ public enum ApplicationStatus {
     UNDER_REVIEW,
     OFFER,
     REJECTED,
-    WITHDREW
 }
