@@ -5,9 +5,12 @@ import com.witaloferreira.applytrack.dto.jobapplication.JobApplicationRequest;
 import com.witaloferreira.applytrack.dto.jobapplication.JobApplicationResponse;
 import com.witaloferreira.applytrack.entity.JobApplication;
 import com.witaloferreira.applytrack.entity.StatusHistory;
+import com.witaloferreira.applytrack.enums.ApplicationStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Mapper(componentModel = "spring")
@@ -21,8 +24,8 @@ public interface JobApplicationMapper {
     @Mapping(target = "updatedAt", ignore = true)
     JobApplication toEntity(JobApplicationRequest jobApplicationRequest);
 
-    @Mapping(target = "daysAgo", expression = "java(ChronoUnit.DAYS.between(entity.getCreatedAt(), LocalDateTime.now()))")
-    @Mapping(target = "hasFollowUp", expression = "java(entity.getStatus() == ApplicationStatus.APPLIED && ChronoUnit.DAYS.between(entity.getCreatedAt(), LocalDateTime.now()) >= 14)")
+    @Mapping(target = "daysAgo", expression = "java(calculateDaysAgo(jobApplication))")
+    @Mapping(target = "hasFollowUp", expression = "java(hasFollowUp(jobApplication))")
     JobApplicationResponse toResponse(JobApplication jobApplication);
     
     List<JobApplicationResponse> toResponseList(List<JobApplication> jobApplications);
@@ -30,4 +33,16 @@ public interface JobApplicationMapper {
     StatusHistoryResponse toHistoryResponse(StatusHistory statusHistory);
 
     List<StatusHistoryResponse> toHistoryResponseList(List<StatusHistory> histories);
+
+    default long calculateDaysAgo(JobApplication jobApplication) {
+        return ChronoUnit.DAYS.between(
+                jobApplication.getCreatedAt(),
+                LocalDateTime.now()
+        );
+    }
+
+    default boolean hasFollowUp(JobApplication jobApplication) {
+        return jobApplication.getStatus() == ApplicationStatus.APPLIED
+                && calculateDaysAgo(jobApplication) >= 14;
+    }
 }
