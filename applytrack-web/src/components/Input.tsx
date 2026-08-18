@@ -4,6 +4,7 @@ interface InputProps {
   value: string;
   onChange: (value: string) => void;
   label?: string;
+  required?: boolean;
   focusClasses?: string;
 }
 
@@ -13,6 +14,7 @@ export default function Input({
   value,
   onChange,
   label,
+  required = true,
   focusClasses = "focus:ring-1 focus:ring-neon focus:border-neon"
 }: InputProps) {
   return (
@@ -26,7 +28,7 @@ export default function Input({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={`w-full px-4 py-3 bg-[#16161c] border border-white/10 text-white outline-none transition-all placeholder-secondary font-mono text-sm ${focusClasses}`}
-        required
+        required={required}
       />
     </div>
   );

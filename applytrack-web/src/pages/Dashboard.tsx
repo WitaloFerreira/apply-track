@@ -1,25 +1,116 @@
-import { AuthService } from "../services/authService";
-import { useAuth } from "../contexts/AuthContext";
+import DashboardHeader from "../components/DashboardHeader";
+import Column from "../components/Column";
+import { useEffect, useState } from "react";
+import ApplicationModal from "../components/ApplicationModal";
+import type { JobApplication } from "../types/JobApplication";
+import { ApplicationService } from "../services/applicationService";
+
+function groupByStatus(applications: JobApplication[]) {
+  return {
+    APPLIED:applications.filter(app => app.status === "APPLIED"),
+    INTERVIEW:applications.filter(app => app.status === "INTERVIEW"),
+    TECHNICAL_TEST:applications.filter(app => app.status === "TECHNICAL_TEST"),
+    OFFER:applications.filter(app => app.status === "OFFER"),
+    REJECTED:applications.filter(app => app.status === "REJECTED")
+  };
+}
+
 
 export default function Dashboard() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const {logoutState, user} = useAuth();
+  useEffect(() => {
+    const loadApplications = async () => {
+      try {
+        const data = await ApplicationService.getAll();
+        setApplications(data);
+      } catch (error) {
+        console.error("Erro ao carregar as vagas", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const handleLogout = async () => {
-    try {
-      await AuthService.logout();
-    } catch (error) {
-      console.error("Error during logout", error);
-    } finally {
-      logoutState();
-    }
-  }
+    loadApplications();
+
+  }, [])
+
+  if(isLoading) return <div>Carregando...</div>;
+
+  const grouped = groupByStatus(applications);
 
   return (
     <>
-      <h1>TO DO</h1>
-      <p>Bem vindo {user?.username}</p>
-      <button onClick={handleLogout}>Sair</button>
+      <div className="min-w-screen bg-[#0c0c0e] flex flex-col font-mono">
+        <DashboardHeader onOpenModal={()=> {setIsModalOpen(true)}}/>
+
+          {isModalOpen && (
+            <ApplicationModal onCloseModal={() => {setIsModalOpen(false)}}/>
+          )}
+
+        <main className="flex-1 overflow-x-auto p-8">
+          <div className="flex gap-6 h-full min-w-300">
+            <Column
+              tag="CAND"
+              title="Candidatou"
+              count={grouped.APPLIED.length}
+              colorTag="text-[#94a3b8]"
+              colorTitle="text-secondary"
+              border="border-secondary"
+              square="bg-[#94a3b8]"
+              applications={grouped.APPLIED}
+            >
+            </Column>
+
+            <Column
+              tag="ENTV"
+              title="Entrevista"
+              count={grouped.INTERVIEW.length}
+              colorTag="text-[#60a5fa]"
+              colorTitle="text-[#347bd1]"
+              border="border-blue-900/50"
+              square="bg-[#60a5fa]"
+              applications={grouped.INTERVIEW}
+            >
+            </Column>
+
+            <Column
+              tag="TECH"
+              title="Teste Técnico"
+              count={grouped.TECHNICAL_TEST.length}
+              colorTag="text-[#aa5afa]"
+              colorTitle="text-[#7235b0]"
+              border="border-[#aa5afa]"
+              square="bg-[#aa5afa]"
+              applications={grouped.TECHNICAL_TEST}
+            ></Column>
+
+            <Column
+              tag="OFRT"
+              title="Oferta"
+              count={grouped.OFFER.length}
+              colorTag="text-[#29f725]"
+              colorTitle="text-[#3bad39]"
+              border="border-[#29f725]"
+              square="bg-[#29f725]"
+              applications={grouped.OFFER}
+            ></Column>
+
+            <Column
+              tag="RJCT"
+              title="Rejeitado"
+              count={grouped.REJECTED.length}
+              colorTag="text-red-500/80"
+              colorTitle="text-[#a11b1b]"
+              border="border-red-500/80"
+              square="bg-red-500/80"
+              applications={grouped.REJECTED}
+            ></Column>
+          </div>
+        </main>
+      </div>
     </>
   );
 }

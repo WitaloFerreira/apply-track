@@ -77,7 +77,7 @@ export default function Login() {
               />
             </div>
 
-            <AuthButton children={isLoading ? "CARREGANDO..." : "ENTRAR"} />
+            <AuthButton children={isLoading ? "CARREGANDO..." : "ENTRAR"} hasIcon={true}/>
           </form>
           <div className="mt-8 text-center">
             <span className="text-neutral-500 text-sm">Não tem conta? </span>

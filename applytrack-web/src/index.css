@@ -12,6 +12,10 @@
   --color-container: #111115;
 }
 
+body {
+  @apply bg-[#0c0c0e] text-secondary antialiased;
+}
+
 .bg-grid {
   background-color: #09090b; 
   

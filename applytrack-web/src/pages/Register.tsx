@@ -104,6 +104,7 @@ export default function Register() {
                 children={isLoading ? "CARREGANDO" : "CRIAR CONTA"}
                 bgColor="bg-[#60a5fa]"
                 bgHover="hover:bg-[#2577fa]"
+                hasIcon={true}
               />
             </form>
           </div>
