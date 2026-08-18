@@ -3,7 +3,7 @@ package com.witaloferreira.applytrack.dto.jobapplication;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 public record JobApplicationRequest(
         @NotBlank(message = "Company name is required")
@@ -12,6 +12,6 @@ public record JobApplicationRequest(
         String jobTitle,
         String jobURL,
         @NotNull(message = "Apply date is required")
-        LocalDateTime applyDate
+        LocalDate applyDate
 ) {
 }

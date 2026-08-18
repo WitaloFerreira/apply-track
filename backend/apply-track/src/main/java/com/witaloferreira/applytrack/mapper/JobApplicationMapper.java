@@ -9,7 +9,7 @@ import com.witaloferreira.applytrack.enums.ApplicationStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -36,8 +36,8 @@ public interface JobApplicationMapper {
 
     default long calculateDaysAgo(JobApplication jobApplication) {
         return ChronoUnit.DAYS.between(
-                jobApplication.getCreatedAt(),
-                LocalDateTime.now()
+                jobApplication.getApplyDate(),
+                LocalDate.now()
         );
     }
 

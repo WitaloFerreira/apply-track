@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,14 +29,14 @@ public class JobApplication {
     private String jobTitle;
 
     @Column(name = "job_url")
-    private  String jobURL;
+    private String jobURL;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ApplicationStatus status;
 
     @Column(nullable = false)
-    private LocalDateTime applyDate;
+    private LocalDate applyDate;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
@@ -49,7 +50,7 @@ public class JobApplication {
     public JobApplication() {
     }
 
-    public JobApplication(Long id, User user, String companyName, String jobTitle, String jobURL, ApplicationStatus status, LocalDateTime applyDate, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public JobApplication(Long id, User user, String companyName, String jobTitle, String jobURL, ApplicationStatus status, LocalDate applyDate, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.user = user;
         this.companyName = companyName;
@@ -109,11 +110,11 @@ public class JobApplication {
         this.status = status;
     }
 
-    public LocalDateTime getApplyDate() {
+    public LocalDate getApplyDate() {
         return applyDate;
     }
 
-    public void setApplyDate(LocalDateTime applyDate) {
+    public void setApplyDate(LocalDate applyDate) {
         this.applyDate = applyDate;
     }
 
