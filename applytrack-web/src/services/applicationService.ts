@@ -1,0 +1,29 @@
+import { api } from "./api";
+import { type JobApplication } from "../types/JobApplication";
+import type { ApplicationStatus } from "../types/ApplicationStatus";
+
+export const ApplicationService = {
+    create: async (companyName: string, jobTitle: string, jobURL: string, applyDate: string) => {
+        const response = await api.post<JobApplication>("/applications", { companyName, jobTitle, jobURL, applyDate });
+        return response.data;
+    },
+
+    getAll: async () => {
+        const response = await api.get<JobApplication[]>("/applications");
+        return response.data;
+    },
+
+    getById: async (id: number) => {
+        const response = await api.get<JobApplication>(`/applications/${id}`);
+        return response.data;
+    },
+
+    updateStatus: async (id: number, status: ApplicationStatus, notes?: string) => {
+        const response = await api.patch<JobApplication>(`/applications/${id}`, { status, notes });
+        return response.data;
+    },
+
+    delete: async (id: number) => {
+        await api.delete(`/applications/${id}`);
+    }
+}
