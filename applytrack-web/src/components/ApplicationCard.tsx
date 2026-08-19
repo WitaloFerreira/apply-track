@@ -1,6 +1,5 @@
 import { ExternalLink, Clock, AlertTriangle, X } from "lucide-react";
 import { ApplicationStatus } from "../types/ApplicationStatus";
-import { ApplicationService } from "../services/applicationService";
 
 interface ApplicationCardProps {
   id: number;
@@ -10,6 +9,9 @@ interface ApplicationCardProps {
   applyDate: string;
   createdAt: string;
   status: ApplicationStatus;
+  onDelete: (id: number) => void;
+  onAdvance: (id: number) => void;
+  onReject: (id: number) => void;
   // opcionais por enquanto
   notes?: string;
   daysAgo?: number;
@@ -17,11 +19,15 @@ interface ApplicationCardProps {
 }
 
 export default function ApplicationCard({
+  id,
   companyName,
   jobTitle,
   jobURL,
   applyDate,
   status,
+  onDelete,
+  onAdvance,
+  onReject,
   notes,
   daysAgo = 0,
   hasFollowUp = false,
@@ -106,7 +112,10 @@ export default function ApplicationCard({
                   <ExternalLink size={16} />
                 </a>
               )}
-              <button className="hover:text-red-500/80 hover:cursor-pointer">
+              <button
+                onClick={() => onDelete(id)}
+                className="hover:text-red-500/80 hover:cursor-pointer"
+              >
                 {" "}
                 <X size={20} />{" "}
               </button>
@@ -123,6 +132,7 @@ export default function ApplicationCard({
             {/* Só mostra o botão se tiver uma próxima etapa */}
             {nextText && (
               <button
+                onClick={() => onAdvance(id)}
                 className={`w-full py-2 border ${border} ${color} text-xs font-bold tracking-widest rounded-sm hover:bg-white/5 transition-colors uppercase`}
               >
                 {nextText} &gt;
@@ -130,7 +140,9 @@ export default function ApplicationCard({
             )}
 
             {status !== ApplicationStatus.REJECTED && (
-              <button className="w-full py-2 border border-red-900/40 text-red-500/80 hover:text-red-500 text-xs font-bold tracking-widest rounded-sm hover:bg-red-500/10 transition-colors uppercase">
+              <button
+              onClick={() => onReject(id)} 
+              className="w-full py-2 border border-red-900/40 text-red-500/80 hover:text-red-500 text-xs font-bold tracking-widest rounded-sm hover:bg-red-500/10 transition-colors uppercase">
                 REJEITAR
               </button>
             )}

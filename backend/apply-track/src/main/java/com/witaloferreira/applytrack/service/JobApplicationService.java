@@ -84,8 +84,7 @@ public class JobApplicationService {
         switch (obj.getStatus()) {
             case APPLIED -> obj.setStatus(ApplicationStatus.INTERVIEW);
             case INTERVIEW -> obj.setStatus(ApplicationStatus.TECHNICAL_TEST);
-            case TECHNICAL_TEST -> obj.setStatus(ApplicationStatus.UNDER_REVIEW);
-            case UNDER_REVIEW -> obj.setStatus(ApplicationStatus.OFFER);
+            case TECHNICAL_TEST -> obj.setStatus(ApplicationStatus.OFFER);
         }
 
         JobApplication updatedObj = jobApplicationRepository.save(obj);

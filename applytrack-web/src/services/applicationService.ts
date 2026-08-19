@@ -25,5 +25,15 @@ export const ApplicationService = {
 
     delete: async (id: number) => {
         await api.delete(`/applications/${id}`);
+    },
+
+    advanceStatus: async (id: number) => {
+        const response = await api.patch<JobApplication>(`/applications/${id}/advance`);
+        return response.data;
+    },
+
+    reject: async (id: number) => {
+        const response = await api.patch<JobApplication>(`/applications/${id}/reject`);
+        return response.data;
     }
 }

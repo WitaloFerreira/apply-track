@@ -10,6 +10,10 @@ interface ColumnProps {
   border: string;
   square: string;
   applications: JobApplication[];
+  onDelete: (id: number) => void;
+  onAdvance: (id: number) => void;
+  onReject: (id: number) => void;
+
 }
 
 export default function Column({
@@ -20,7 +24,10 @@ export default function Column({
   colorTitle,
   border,
   square,
-  applications
+  applications,
+  onDelete,
+  onAdvance,
+  onReject
   
 }: ColumnProps) {
   return (
@@ -47,7 +54,10 @@ export default function Column({
         {applications.map(app => (
           <ApplicationCard
           key={app.id}
-          {...app} 
+          {...app}
+          onDelete={onDelete}
+          onAdvance={onAdvance}
+          onReject={onReject}
           />
         ))}
       </div>

@@ -6,9 +6,10 @@ import DateInput from "./DateInput";
 
 interface ModalProps {
   onCloseModal: () => void;
+  onSucess: () => void;
 }
 
-export default function ApplicationModal({ onCloseModal }: ModalProps) {
+export default function ApplicationModal({ onCloseModal, onSucess }: ModalProps) {
   const [companyName, setCompanyName] = useState("");
   const [jobTitle, setJobTitle] = useState("");
   const [jobUrl, setJobUrl] = useState("");
@@ -21,6 +22,7 @@ export default function ApplicationModal({ onCloseModal }: ModalProps) {
 
     try {
       await ApplicationService.create(companyName, jobTitle, jobUrl, applyDate);
+      onSucess();
       onCloseModal();
     } catch (error) {
       console.error("Erro ao criar candidatura", error);
@@ -49,7 +51,6 @@ export default function ApplicationModal({ onCloseModal }: ModalProps) {
           </div>
         </div>
 
-        {/* Aqui vai entrar o seu formulário... */}
         <form className="space-y-5 p-4" onSubmit={handleSubmit}>
           <div>
             <Input

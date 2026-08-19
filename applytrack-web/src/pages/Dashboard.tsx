@@ -7,48 +7,85 @@ import { ApplicationService } from "../services/applicationService";
 
 function groupByStatus(applications: JobApplication[]) {
   return {
-    APPLIED:applications.filter(app => app.status === "APPLIED"),
-    INTERVIEW:applications.filter(app => app.status === "INTERVIEW"),
-    TECHNICAL_TEST:applications.filter(app => app.status === "TECHNICAL_TEST"),
-    OFFER:applications.filter(app => app.status === "OFFER"),
-    REJECTED:applications.filter(app => app.status === "REJECTED")
+    APPLIED: applications.filter((app) => app.status === "APPLIED"),
+    INTERVIEW: applications.filter((app) => app.status === "INTERVIEW"),
+    TECHNICAL_TEST: applications.filter(
+      (app) => app.status === "TECHNICAL_TEST"
+    ),
+    OFFER: applications.filter((app) => app.status === "OFFER"),
+    REJECTED: applications.filter((app) => app.status === "REJECTED"),
   };
 }
-
 
 export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const loadApplications = async () => {
+    setIsLoading(true);
+    try {
+      const data = await ApplicationService.getAll();
+      setApplications(data);
+    } catch (error) {
+      console.error("Erro ao carregar as vagas", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const loadApplications = async () => {
-      try {
-        const data = await ApplicationService.getAll();
-        setApplications(data);
-      } catch (error) {
-        console.error("Erro ao carregar as vagas", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     loadApplications();
-
-  }, [])
-
-  if(isLoading) return <div>Carregando...</div>;
+  }, []);
 
   const grouped = groupByStatus(applications);
+
+  const handleDelete = async (id: number) => {
+    try {
+      await ApplicationService.delete(id);
+      loadApplications();
+    } catch (error) {
+      console.error("Erro ao tentar excluir", error);
+    }
+  };
+
+  const handleAdvance = async (id: number) => {
+    try {
+      await ApplicationService.advanceStatus(id);
+      loadApplications();
+    } catch (error) {
+      console.error("Erro ao avançar candidatura", error);
+    }
+  };
+
+  const handleReject = async (id: number) => {
+    try {
+      await ApplicationService.reject(id);
+      loadApplications();
+    } catch (error) {
+      console.error("Algo deu errado", error);
+    }
+  };
+
+  if (isLoading) return <div>Carregando...</div>;
 
   return (
     <>
       <div className="min-w-screen bg-[#0c0c0e] flex flex-col font-mono">
-        <DashboardHeader onOpenModal={()=> {setIsModalOpen(true)}}/>
+        <DashboardHeader
+          onOpenModal={() => {
+            setIsModalOpen(true);
+          }}
+        />
 
-          {isModalOpen && (
-            <ApplicationModal onCloseModal={() => {setIsModalOpen(false)}}/>
-          )}
+        {isModalOpen && (
+          <ApplicationModal
+            onSucess={loadApplications}
+            onCloseModal={() => {
+              setIsModalOpen(false);
+            }}
+          />
+        )}
 
         <main className="flex-1 overflow-x-auto p-8">
           <div className="flex gap-6 h-full min-w-300">
@@ -61,8 +98,10 @@ export default function Dashboard() {
               border="border-secondary"
               square="bg-[#94a3b8]"
               applications={grouped.APPLIED}
-            >
-            </Column>
+              onDelete={handleDelete}
+              onAdvance={handleAdvance}
+              onReject={handleReject}
+            ></Column>
 
             <Column
               tag="ENTV"
@@ -73,8 +112,10 @@ export default function Dashboard() {
               border="border-blue-900/50"
               square="bg-[#60a5fa]"
               applications={grouped.INTERVIEW}
-            >
-            </Column>
+              onDelete={handleDelete}
+              onAdvance={handleAdvance}
+              onReject={handleReject}
+            ></Column>
 
             <Column
               tag="TECH"
@@ -85,6 +126,9 @@ export default function Dashboard() {
               border="border-[#aa5afa]"
               square="bg-[#aa5afa]"
               applications={grouped.TECHNICAL_TEST}
+              onDelete={handleDelete}
+              onAdvance={handleAdvance}
+              onReject={handleReject}
             ></Column>
 
             <Column
@@ -96,6 +140,9 @@ export default function Dashboard() {
               border="border-[#29f725]"
               square="bg-[#29f725]"
               applications={grouped.OFFER}
+              onDelete={handleDelete}
+              onAdvance={handleAdvance}
+              onReject={handleReject}
             ></Column>
 
             <Column
@@ -107,6 +154,9 @@ export default function Dashboard() {
               border="border-red-500/80"
               square="bg-red-500/80"
               applications={grouped.REJECTED}
+              onDelete={handleDelete}
+              onAdvance={handleAdvance}
+              onReject={handleReject}
             ></Column>
           </div>
         </main>
