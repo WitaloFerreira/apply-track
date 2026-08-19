@@ -11,6 +11,7 @@ import org.mapstruct.Mapping;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 
 @Mapper(componentModel = "spring")
@@ -34,11 +35,16 @@ public interface JobApplicationMapper {
 
     List<StatusHistoryResponse> toHistoryResponseList(List<StatusHistory> histories);
 
+
+    // agora usa o histórico de status pra verificar a quantos dias a vaga tá naquele status
     default long calculateDaysAgo(JobApplication jobApplication) {
-        return ChronoUnit.DAYS.between(
-                jobApplication.getApplyDate(),
-                LocalDate.now()
-        );
+       return jobApplication.getStatusHistory().stream()
+               .max(Comparator.comparing(StatusHistory::getChangedAt))
+               .map(history -> ChronoUnit.DAYS.between(
+                 history.getChangedAt().toLocalDate(), LocalDate.now()
+               )).orElse(ChronoUnit.DAYS.between(
+                       jobApplication.getApplyDate(), LocalDate.now()
+               ));
     }
 
     default boolean hasFollowUp(JobApplication jobApplication) {

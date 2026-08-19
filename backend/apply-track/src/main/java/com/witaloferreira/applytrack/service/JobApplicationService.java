@@ -16,6 +16,7 @@ import com.witaloferreira.applytrack.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -40,6 +41,14 @@ public class JobApplicationService {
         if(!app.getUser().getId().equals(userId)) {
             throw new UnauthorizedAccessException("User not authorized to acess this application");
         }
+    }
+
+    // auxiliar para criar um historico quando usar o advance ou reject
+    private void saveStatusUpdate(JobApplication app) {
+        StatusHistory history = new StatusHistory();
+        history.setJobApplication(app);
+        history.setChangedAt(LocalDateTime.now());
+        app.getStatusHistory().add(history);
     }
 
     public JobApplicationResponse findById(Long id, Long userId) {
@@ -86,7 +95,7 @@ public class JobApplicationService {
             case INTERVIEW -> obj.setStatus(ApplicationStatus.TECHNICAL_TEST);
             case TECHNICAL_TEST -> obj.setStatus(ApplicationStatus.OFFER);
         }
-
+        saveStatusUpdate(obj);
         JobApplication updatedObj = jobApplicationRepository.save(obj);
         return jobApplicationMapper.toResponse(updatedObj);
     }
@@ -95,6 +104,7 @@ public class JobApplicationService {
         JobApplication obj = getApplicationOrThrow(applicationId);
         validateUserOwnsApplication(userId, obj);
         obj.setStatus(ApplicationStatus.REJECTED);
+        saveStatusUpdate(obj);
         JobApplication updatedObj = jobApplicationRepository.save(obj);
         return jobApplicationMapper.toResponse(updatedObj);
     }
