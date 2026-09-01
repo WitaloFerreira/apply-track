@@ -44,11 +44,13 @@ public class JobApplicationService {
     }
 
     // auxiliar para criar um historico quando usar o advance ou reject
-    private void saveStatusUpdate(JobApplication app) {
+    private void saveStatusHistory(JobApplication app, ApplicationStatus previous, ApplicationStatus next, String notes) {
         StatusHistory history = new StatusHistory();
         history.setJobApplication(app);
-        history.setChangedAt(LocalDateTime.now());
-        app.getStatusHistory().add(history);
+        history.setPreviousStatus(previous);
+        history.setNextStatus(next);
+        history.setNotes(notes);
+        statusHistoryRepository.save(history);
     }
 
     public JobApplicationResponse findById(Long id, Long userId) {
@@ -73,38 +75,33 @@ public class JobApplicationService {
     public JobApplicationResponse update(Long applicationId, UpdateStatusRequest request, Long userId) {
         JobApplication obj = getApplicationOrThrow(applicationId);
         validateUserOwnsApplication(userId, obj);
-
-        StatusHistory history = new StatusHistory();
-        history.setJobApplication(obj);
-        history.setPreviousStatus(obj.getStatus());
-        history.setNextStatus(request.status());
-        history.setNotes(request.notes());
-        statusHistoryRepository.save(history);
-
+        saveStatusHistory(obj, obj.getStatus(), request.status(), request.notes());
         obj.setStatus(request.status());
         JobApplication updatedObj = jobApplicationRepository.save(obj);
         return jobApplicationMapper.toResponse(updatedObj);
     }
 
-    public JobApplicationResponse advanceStatus(Long applicationId, Long userId) {
+    public JobApplicationResponse advanceStatus(Long applicationId, Long userId, String notes) {
         JobApplication obj = getApplicationOrThrow(applicationId);
         validateUserOwnsApplication(userId, obj);
+        ApplicationStatus previous = obj.getStatus();
 
         switch (obj.getStatus()) {
             case APPLIED -> obj.setStatus(ApplicationStatus.INTERVIEW);
             case INTERVIEW -> obj.setStatus(ApplicationStatus.TECHNICAL_TEST);
             case TECHNICAL_TEST -> obj.setStatus(ApplicationStatus.OFFER);
         }
-        saveStatusUpdate(obj);
+        saveStatusHistory(obj, previous, obj.getStatus(), notes);
         JobApplication updatedObj = jobApplicationRepository.save(obj);
         return jobApplicationMapper.toResponse(updatedObj);
     }
 
-    public JobApplicationResponse reject(Long applicationId, Long userId) {
+    public JobApplicationResponse reject(Long applicationId, Long userId, String notes) {
         JobApplication obj = getApplicationOrThrow(applicationId);
         validateUserOwnsApplication(userId, obj);
+        ApplicationStatus previous = obj.getStatus();
         obj.setStatus(ApplicationStatus.REJECTED);
-        saveStatusUpdate(obj);
+        saveStatusHistory(obj, previous, ApplicationStatus.REJECTED, notes);
         JobApplication updatedObj = jobApplicationRepository.save(obj);
         return jobApplicationMapper.toResponse(updatedObj);
     }

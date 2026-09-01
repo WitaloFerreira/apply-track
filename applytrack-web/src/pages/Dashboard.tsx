@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ApplicationModal from "../components/ApplicationModal";
 import type { JobApplication } from "../types/JobApplication";
 import { ApplicationService } from "../services/applicationService";
+import StatusConfirmModal from "../components/StatusConfirmModal"
 
 function groupByStatus(applications: JobApplication[]) {
   return {
@@ -21,6 +22,11 @@ export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    type: "advance" | "reject" | null;
+    applicationId: number | null;
+  }>({ isOpen: false, type: null, applicationId: null });
 
   const loadApplications = async () => {
     setIsLoading(true);
@@ -50,21 +56,31 @@ export default function Dashboard() {
     }
   };
 
-  const handleAdvance = async (id: number) => {
-    try {
-      await ApplicationService.advanceStatus(id);
-      loadApplications();
-    } catch (error) {
-      console.error("Erro ao avançar candidatura", error);
-    }
+  const handleAdvance = (id: number) => {
+    setConfirmModal({ isOpen: true, type: "advance", applicationId: id });
   };
 
-  const handleReject = async (id: number) => {
-    try {
-      await ApplicationService.reject(id);
-      loadApplications();
-    } catch (error) {
-      console.error("Algo deu errado", error);
+  const handleReject = (id: number) => {
+    setConfirmModal({ isOpen: true, type: "reject", applicationId: id });
+  };
+
+  const handleConfirm = async (notes: string) => {
+    if (confirmModal.applicationId !== null) {
+      try {
+        if (confirmModal.type === "advance") {
+          await ApplicationService.advanceStatus(
+            confirmModal.applicationId,
+            notes
+          );
+        } else {
+          await ApplicationService.reject(confirmModal.applicationId, notes);
+        }
+        loadApplications();
+      } catch (error) {
+        console.error("Erro ao atualizar o status", error);
+      } finally {
+        setConfirmModal({ isOpen: false, type: null, applicationId: null });
+      }
     }
   };
 
@@ -87,6 +103,27 @@ export default function Dashboard() {
             }}
           />
         )}
+
+        <StatusConfirmModal
+          isOpen={confirmModal.isOpen}
+          title={
+            confirmModal.type === "advance"
+              ? "Avançar candidatura?"
+              : "Rejeitar candidatura?"
+          }
+          confirmLabel={
+            confirmModal.type === "advance" ? "AVANÇAR →" : "REJEITAR"
+          }
+          confirmColor={
+            confirmModal.type === "reject"
+              ? "text-red-400 border-red-900/40 hover:bg-red-500/10"
+              : undefined
+          }
+          onConfirm={handleConfirm}
+          onCancel={() =>
+            setConfirmModal({ isOpen: false, type: null, applicationId: null })
+          }
+        />
 
         <main className="flex-1 overflow-x-auto p-8">
           <div className="flex gap-6 h-full min-w-300">

@@ -3,6 +3,7 @@ package com.witaloferreira.applytrack.controller;
 import com.witaloferreira.applytrack.dto.history.StatusHistoryResponse;
 import com.witaloferreira.applytrack.dto.jobapplication.JobApplicationRequest;
 import com.witaloferreira.applytrack.dto.jobapplication.JobApplicationResponse;
+import com.witaloferreira.applytrack.dto.jobapplication.NotesRequest;
 import com.witaloferreira.applytrack.dto.jobapplication.UpdateStatusRequest;
 import com.witaloferreira.applytrack.service.JobApplicationService;
 import jakarta.validation.Valid;
@@ -63,14 +64,16 @@ public class JobApplicationController {
     }
 
     @PatchMapping("/{applicationId}/advance")
-    public ResponseEntity<JobApplicationResponse> advanceStatus(@PathVariable Long applicationId, Authentication authentication) {
+    public ResponseEntity<JobApplicationResponse> advanceStatus(@PathVariable Long applicationId, @RequestBody(required = false) NotesRequest request, Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());
-        return ResponseEntity.ok(jobApplicationService.advanceStatus(applicationId, userId));
+        String notes = request != null ? request.notes() :  null;
+        return ResponseEntity.ok(jobApplicationService.advanceStatus(applicationId, userId, notes));
     }
 
     @PatchMapping("/{applicationId}/reject")
-    public ResponseEntity<JobApplicationResponse> rejectStatus(@PathVariable Long applicationId, Authentication authentication) {
+    public ResponseEntity<JobApplicationResponse> rejectStatus(@PathVariable Long applicationId, @RequestBody(required = false) NotesRequest request, Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());
-        return ResponseEntity.ok(jobApplicationService.reject(applicationId, userId));
+        String notes = request != null ? request.notes() :  null;
+        return ResponseEntity.ok(jobApplicationService.reject(applicationId, userId, notes));
     }
 }
