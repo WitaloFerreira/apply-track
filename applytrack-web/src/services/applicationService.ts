@@ -35,5 +35,10 @@ export const ApplicationService = {
     reject: async (id: number, notes?: string) => {
         const response = await api.patch<JobApplication>(`/applications/${id}/reject`, notes ?  { notes } : null);
         return response.data;
+    },
+
+    edit: async (id: number, companyName: string, jobTitle: string, jobURL: string, applyDate: string) => {
+        const response = await api.patch<JobApplication>(`/applications/${id}`, { companyName, jobTitle, jobURL, applyDate });
+        return response.data;
     }
 }

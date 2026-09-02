@@ -13,7 +13,6 @@ import com.witaloferreira.applytrack.mapper.JobApplicationMapper;
 import com.witaloferreira.applytrack.repository.JobApplicationRepository;
 import com.witaloferreira.applytrack.repository.StatusHistoryRepository;
 import com.witaloferreira.applytrack.repository.UserRepository;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -102,6 +101,14 @@ public class JobApplicationService {
         ApplicationStatus previous = obj.getStatus();
         obj.setStatus(ApplicationStatus.REJECTED);
         saveStatusHistory(obj, previous, ApplicationStatus.REJECTED, notes);
+        JobApplication updatedObj = jobApplicationRepository.save(obj);
+        return jobApplicationMapper.toResponse(updatedObj);
+    }
+
+    public JobApplicationResponse edit(Long applicationId, JobApplicationRequest request, Long userId) {
+        JobApplication obj = getApplicationOrThrow(applicationId);
+        validateUserOwnsApplication(userId, obj);
+        jobApplicationMapper.updateEntity(request, obj);
         JobApplication updatedObj = jobApplicationRepository.save(obj);
         return jobApplicationMapper.toResponse(updatedObj);
     }

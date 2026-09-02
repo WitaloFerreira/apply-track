@@ -8,6 +8,7 @@ import com.witaloferreira.applytrack.entity.StatusHistory;
 import com.witaloferreira.applytrack.enums.ApplicationStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -34,6 +35,14 @@ public interface JobApplicationMapper {
     StatusHistoryResponse toHistoryResponse(StatusHistory statusHistory);
 
     List<StatusHistoryResponse> toHistoryResponseList(List<StatusHistory> histories);
+
+    @Mapping(target = "id",  ignore = true)
+    @Mapping(target = "user",  ignore = true)
+    @Mapping(target = "status",  ignore = true)
+    @Mapping(target = "statusHistory",  ignore = true)
+    @Mapping(target = "createdAt",  ignore = true)
+    @Mapping(target = "updatedAt",  ignore = true)
+    void updateEntity(JobApplicationRequest request, @MappingTarget JobApplication jobApplication);
 
 
     // agora usa o histórico de status pra verificar a quantos dias a vaga tá naquele status

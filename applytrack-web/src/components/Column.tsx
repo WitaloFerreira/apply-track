@@ -13,6 +13,7 @@ interface ColumnProps {
   onDelete: (id: number) => void;
   onAdvance: (id: number) => void;
   onReject: (id: number) => void;
+  onEdit: (application: JobApplication) => void;
 
 }
 
@@ -27,7 +28,8 @@ export default function Column({
   applications,
   onDelete,
   onAdvance,
-  onReject
+  onReject,
+  onEdit
   
 }: ColumnProps) {
   return (
@@ -54,10 +56,11 @@ export default function Column({
         {applications.map(app => (
           <ApplicationCard
           key={app.id}
-          {...app}
+          application={app}
           onDelete={onDelete}
           onAdvance={onAdvance}
           onReject={onReject}
+          onEdit={onEdit}
           />
         ))}
       </div>

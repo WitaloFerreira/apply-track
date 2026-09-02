@@ -1,36 +1,23 @@
-import { ExternalLink, Clock, AlertTriangle, X } from "lucide-react";
+import { ExternalLink, Clock, AlertTriangle, X, Pencil } from "lucide-react";
 import { ApplicationStatus } from "../types/ApplicationStatus";
+import type { JobApplication } from "../types/JobApplication";
 
 interface ApplicationCardProps {
-  id: number;
-  companyName: string;
-  jobTitle: string;
-  jobURL?: string;
-  applyDate: string;
-  createdAt: string;
-  status: ApplicationStatus;
+  application: JobApplication;
   onDelete: (id: number) => void;
   onAdvance: (id: number) => void;
   onReject: (id: number) => void;
-  // opcionais por enquanto
+  onEdit: (application: JobApplication) => void;
   notes?: string;
-  daysAgo?: number;
-  hasFollowUp?: boolean; // pode mudar
 }
 
 export default function ApplicationCard({
-  id,
-  companyName,
-  jobTitle,
-  jobURL,
-  applyDate,
-  status,
+  application,
   onDelete,
   onAdvance,
   onReject,
-  notes,
-  daysAgo = 0,
-  hasFollowUp = false,
+  onEdit,
+  notes
 }: ApplicationCardProps) {
   const getStatusConfig = (currentStatus: ApplicationStatus) => {
     switch (currentStatus) {
@@ -73,38 +60,48 @@ export default function ApplicationCard({
     }
   };
 
-  const { color, border, nextText } = getStatusConfig(status);
+  const { color, border, nextText } = getStatusConfig(application.status);
 
   return (
     <>
       <div
         className={`group flex flex-col bg-[#0f0f13] border ${border} rounded-sm transition-colors hover:border-opacity-100 overflow-hidden`}
       >
-        {hasFollowUp && (
+        {application.hasFollowUp && (
           <div className="bg-[#1f1a10] text-yellow-600 text-xs p-2.5 border-b border-yellow-900/50 flex items-center gap-2">
-            <AlertTriangle size={14} /> {daysAgo}d sem resposta — follow-up?
+            <AlertTriangle size={14} /> {application.daysAgo}d sem resposta — follow-up?
           </div>
         )}
 
         <div className="p-4 flex flex-col gap-3">
           <div className="flex justify-between items-start">
-            <div>
-              <h3 className="text-zinc-100 font-bold text-base">
-                {companyName}
-              </h3>
-              <p className={`${color} text-sm font-semibold`}>{jobTitle}</p>
+            <div className="w-full">
+              <div className="flex justify-between items-center">
+                <h3 className="text-zinc-100 font-bold text-base">
+                  {application.companyName}
+                </h3>
+                <button
+                  onClick={() => onDelete(application.id)}
+                  className="hover:text-red-500/80 hover:cursor-pointer"
+                >
+                  {" "}
+                  <X size={20} />{" "}
+                </button>
+              </div>
+
+              <p className={`${color} text-sm font-semibold`}>{application.jobTitle}</p>
             </div>
           </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-zinc-500 text-xs">
-              <Clock size={12} /> {applyDate}{" "}
-              <span className="ml-2">{daysAgo}d aqui</span>
+              <Clock size={12} /> {application.applyDate}{" "}
+              <span className="ml-2">{application.daysAgo}d aqui</span>
             </div>
             <div className="flex gap-4 items-center">
-              {jobURL && (
+              {application.jobURL && (
                 <a
-                  href={jobURL}
+                  href={application.jobURL}
                   target="_blank"
                   rel="noreferrer noopener"
                   className="text-zinc-600 hover:text-zinc-400"
@@ -113,11 +110,9 @@ export default function ApplicationCard({
                 </a>
               )}
               <button
-                onClick={() => onDelete(id)}
-                className="hover:text-red-500/80 hover:cursor-pointer"
-              >
-                {" "}
-                <X size={20} />{" "}
+              onClick={() => onEdit(application)} 
+              className="hover:cursor-pointer">
+                <Pencil size={16} />
               </button>
             </div>
           </div>
@@ -132,17 +127,18 @@ export default function ApplicationCard({
             {/* Só mostra o botão se tiver uma próxima etapa */}
             {nextText && (
               <button
-                onClick={() => onAdvance(id)}
+                onClick={() => onAdvance(application.id)}
                 className={`w-full py-2 border ${border} ${color} text-xs font-bold tracking-widest rounded-sm hover:bg-white/5 transition-colors uppercase`}
               >
                 {nextText} &gt;
               </button>
             )}
 
-            {status !== ApplicationStatus.REJECTED && (
+            {application.status !== ApplicationStatus.REJECTED && (
               <button
-              onClick={() => onReject(id)} 
-              className="w-full py-2 border border-red-900/40 text-red-500/80 hover:text-red-500 text-xs font-bold tracking-widest rounded-sm hover:bg-red-500/10 transition-colors uppercase">
+                onClick={() => onReject(application.id)}
+                className="w-full py-2 border border-red-900/40 text-red-500/80 hover:text-red-500 text-xs font-bold tracking-widest rounded-sm hover:bg-red-500/10 transition-colors uppercase"
+              >
                 REJEITAR
               </button>
             )}

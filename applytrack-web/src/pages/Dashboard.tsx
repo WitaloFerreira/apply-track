@@ -5,6 +5,7 @@ import ApplicationModal from "../components/ApplicationModal";
 import type { JobApplication } from "../types/JobApplication";
 import { ApplicationService } from "../services/applicationService";
 import StatusConfirmModal from "../components/StatusConfirmModal"
+import EditApplicationModal from "../components/EditApplicationModal";
 
 function groupByStatus(applications: JobApplication[]) {
   return {
@@ -22,11 +23,15 @@ export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [editingApplication, setEditingApplication] = useState<JobApplication | null>(null);
+
+
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
     type: "advance" | "reject" | null;
     applicationId: number | null;
   }>({ isOpen: false, type: null, applicationId: null });
+  
 
   const loadApplications = async () => {
     setIsLoading(true);
@@ -63,6 +68,10 @@ export default function Dashboard() {
   const handleReject = (id: number) => {
     setConfirmModal({ isOpen: true, type: "reject", applicationId: id });
   };
+
+  const handleEdit = (application: JobApplication) => {
+    setEditingApplication(application);
+  }
 
   const handleConfirm = async (notes: string) => {
     if (confirmModal.applicationId !== null) {
@@ -104,6 +113,14 @@ export default function Dashboard() {
           />
         )}
 
+        {editingApplication && (
+          <EditApplicationModal
+          application={editingApplication}
+          onCloseModal={() => setEditingApplication(null)}
+          onSucess={loadApplications}
+          />
+        )}
+
         <StatusConfirmModal
           isOpen={confirmModal.isOpen}
           title={
@@ -139,6 +156,7 @@ export default function Dashboard() {
               onDelete={handleDelete}
               onAdvance={handleAdvance}
               onReject={handleReject}
+              onEdit={handleEdit}
             ></Column>
 
             <Column
@@ -153,6 +171,7 @@ export default function Dashboard() {
               onDelete={handleDelete}
               onAdvance={handleAdvance}
               onReject={handleReject}
+              onEdit={handleEdit}
             ></Column>
 
             <Column
@@ -167,6 +186,7 @@ export default function Dashboard() {
               onDelete={handleDelete}
               onAdvance={handleAdvance}
               onReject={handleReject}
+              onEdit={handleEdit}
             ></Column>
 
             <Column
@@ -181,6 +201,7 @@ export default function Dashboard() {
               onDelete={handleDelete}
               onAdvance={handleAdvance}
               onReject={handleReject}
+              onEdit={handleEdit}
             ></Column>
 
             <Column
@@ -195,6 +216,7 @@ export default function Dashboard() {
               onDelete={handleDelete}
               onAdvance={handleAdvance}
               onReject={handleReject}
+              onEdit={handleEdit}
             ></Column>
           </div>
         </main>
