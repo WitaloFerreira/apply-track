@@ -14,8 +14,6 @@ import com.witaloferreira.applytrack.repository.JobApplicationRepository;
 import com.witaloferreira.applytrack.repository.StatusHistoryRepository;
 import com.witaloferreira.applytrack.repository.UserRepository;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service

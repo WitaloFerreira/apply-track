@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { type JobApplication } from "../types/JobApplication";
 import type { ApplicationStatus } from "../types/ApplicationStatus";
+import type { StatusHistory } from "../types/StatusHistory";
 
 export const ApplicationService = {
     create: async (companyName: string, jobTitle: string, jobURL: string, applyDate: string) => {
@@ -39,6 +40,11 @@ export const ApplicationService = {
 
     edit: async (id: number, companyName: string, jobTitle: string, jobURL: string, applyDate: string) => {
         const response = await api.patch<JobApplication>(`/applications/${id}`, { companyName, jobTitle, jobURL, applyDate });
+        return response.data;
+    },
+
+    getHistory: async (id: number) => {
+        const response = await api.get<StatusHistory[]>(`/applications/${id}/status`);
         return response.data;
     }
 }

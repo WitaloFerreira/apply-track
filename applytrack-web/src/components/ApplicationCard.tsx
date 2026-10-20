@@ -8,6 +8,7 @@ interface ApplicationCardProps {
   onAdvance: (id: number) => void;
   onReject: (id: number) => void;
   onEdit: (application: JobApplication) => void;
+  onOpenHistory: (application: JobApplication) => void;
   notes?: string;
 }
 
@@ -17,7 +18,8 @@ export default function ApplicationCard({
   onAdvance,
   onReject,
   onEdit,
-  notes
+  onOpenHistory,
+  notes,
 }: ApplicationCardProps) {
   const getStatusConfig = (currentStatus: ApplicationStatus) => {
     switch (currentStatus) {
@@ -65,11 +67,13 @@ export default function ApplicationCard({
   return (
     <>
       <div
-        className={`group flex flex-col bg-[#0f0f13] border ${border} rounded-sm transition-colors hover:border-opacity-100 overflow-hidden`}
+        onClick={() => onOpenHistory(application)}
+        className={`group flex flex-col bg-[#0f0f13] border ${border} rounded-sm transition-colors hover:border-opacity-100 overflow-hidden hover:cursor-pointer`}
       >
         {application.hasFollowUp && (
           <div className="bg-[#1f1a10] text-yellow-600 text-xs p-2.5 border-b border-yellow-900/50 flex items-center gap-2">
-            <AlertTriangle size={14} /> {application.daysAgo}d sem resposta — follow-up?
+            <AlertTriangle size={14} /> {application.daysAgo}d sem resposta —
+            follow-up?
           </div>
         )}
 
@@ -81,7 +85,7 @@ export default function ApplicationCard({
                   {application.companyName}
                 </h3>
                 <button
-                  onClick={() => onDelete(application.id)}
+                  onClick={(e) => {e.stopPropagation(); onDelete(application.id)}}
                   className="hover:text-red-500/80 hover:cursor-pointer"
                 >
                   {" "}
@@ -89,7 +93,9 @@ export default function ApplicationCard({
                 </button>
               </div>
 
-              <p className={`${color} text-sm font-semibold`}>{application.jobTitle}</p>
+              <p className={`${color} text-sm font-semibold`}>
+                {application.jobTitle}
+              </p>
             </div>
           </div>
 
@@ -104,14 +110,16 @@ export default function ApplicationCard({
                   href={application.jobURL}
                   target="_blank"
                   rel="noreferrer noopener"
+                  onClick={(e) => e.stopPropagation()}
                   className="text-zinc-600 hover:text-zinc-400"
                 >
                   <ExternalLink size={16} />
                 </a>
               )}
               <button
-              onClick={() => onEdit(application)} 
-              className="hover:cursor-pointer">
+                onClick={(e) =>{e.stopPropagation(); onEdit(application)}}
+                className="hover:cursor-pointer"
+              >
                 <Pencil size={16} />
               </button>
             </div>
@@ -127,7 +135,7 @@ export default function ApplicationCard({
             {/* Só mostra o botão se tiver uma próxima etapa */}
             {nextText && (
               <button
-                onClick={() => onAdvance(application.id)}
+                onClick={(e) => {e.stopPropagation(); onAdvance(application.id)}}
                 className={`w-full py-2 border ${border} ${color} text-xs font-bold tracking-widest rounded-sm hover:bg-white/5 transition-colors uppercase`}
               >
                 {nextText} &gt;
@@ -136,7 +144,7 @@ export default function ApplicationCard({
 
             {application.status !== ApplicationStatus.REJECTED && (
               <button
-                onClick={() => onReject(application.id)}
+                onClick={(e) => {e.stopPropagation(); onReject(application.id)}}
                 className="w-full py-2 border border-red-900/40 text-red-500/80 hover:text-red-500 text-xs font-bold tracking-widest rounded-sm hover:bg-red-500/10 transition-colors uppercase"
               >
                 REJEITAR

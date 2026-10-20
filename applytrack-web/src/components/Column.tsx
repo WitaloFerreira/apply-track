@@ -14,6 +14,7 @@ interface ColumnProps {
   onAdvance: (id: number) => void;
   onReject: (id: number) => void;
   onEdit: (application: JobApplication) => void;
+  onOpenHistory: (application: JobApplication) => void;
 
 }
 
@@ -29,6 +30,7 @@ export default function Column({
   onDelete,
   onAdvance,
   onReject,
+  onOpenHistory,
   onEdit
   
 }: ColumnProps) {
@@ -61,6 +63,7 @@ export default function Column({
           onAdvance={onAdvance}
           onReject={onReject}
           onEdit={onEdit}
+          onOpenHistory={onOpenHistory}
           />
         ))}
       </div>

@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import ApplicationModal from "../components/ApplicationModal";
 import type { JobApplication } from "../types/JobApplication";
 import { ApplicationService } from "../services/applicationService";
-import StatusConfirmModal from "../components/StatusConfirmModal"
+import StatusConfirmModal from "../components/StatusConfirmModal";
 import EditApplicationModal from "../components/EditApplicationModal";
+import HistoryModal from "../components/HistoryModal";
 
 function groupByStatus(applications: JobApplication[]) {
   return {
@@ -23,15 +24,16 @@ export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [editingApplication, setEditingApplication] = useState<JobApplication | null>(null);
-
+  const [editingApplication, setEditingApplication] =
+    useState<JobApplication | null>(null);
+  const [historyApplication, setHistoryApplication] =
+    useState<JobApplication | null>(null);
 
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
     type: "advance" | "reject" | null;
     applicationId: number | null;
   }>({ isOpen: false, type: null, applicationId: null });
-  
 
   const loadApplications = async () => {
     setIsLoading(true);
@@ -71,6 +73,10 @@ export default function Dashboard() {
 
   const handleEdit = (application: JobApplication) => {
     setEditingApplication(application);
+  };
+
+  const handleOpenHistory = (application: JobApplication) => {
+    setHistoryApplication(application)
   }
 
   const handleConfirm = async (notes: string) => {
@@ -115,9 +121,9 @@ export default function Dashboard() {
 
         {editingApplication && (
           <EditApplicationModal
-          application={editingApplication}
-          onCloseModal={() => setEditingApplication(null)}
-          onSucess={loadApplications}
+            application={editingApplication}
+            onCloseModal={() => setEditingApplication(null)}
+            onSucess={loadApplications}
           />
         )}
 
@@ -142,6 +148,13 @@ export default function Dashboard() {
           }
         />
 
+        {historyApplication && (
+          <HistoryModal
+            application={historyApplication}
+            onCloseModal={() => setHistoryApplication(null)}
+          />
+        )}
+
         <main className="flex-1 overflow-x-auto p-8">
           <div className="flex gap-6 h-full min-w-300">
             <Column
@@ -157,6 +170,7 @@ export default function Dashboard() {
               onAdvance={handleAdvance}
               onReject={handleReject}
               onEdit={handleEdit}
+              onOpenHistory={handleOpenHistory}
             ></Column>
 
             <Column
@@ -172,6 +186,7 @@ export default function Dashboard() {
               onAdvance={handleAdvance}
               onReject={handleReject}
               onEdit={handleEdit}
+              onOpenHistory={handleOpenHistory}
             ></Column>
 
             <Column
@@ -187,6 +202,7 @@ export default function Dashboard() {
               onAdvance={handleAdvance}
               onReject={handleReject}
               onEdit={handleEdit}
+              onOpenHistory={handleOpenHistory}
             ></Column>
 
             <Column
@@ -202,6 +218,7 @@ export default function Dashboard() {
               onAdvance={handleAdvance}
               onReject={handleReject}
               onEdit={handleEdit}
+              onOpenHistory={handleOpenHistory}
             ></Column>
 
             <Column
@@ -217,6 +234,7 @@ export default function Dashboard() {
               onAdvance={handleAdvance}
               onReject={handleReject}
               onEdit={handleEdit}
+              onOpenHistory={handleOpenHistory}
             ></Column>
           </div>
         </main>
