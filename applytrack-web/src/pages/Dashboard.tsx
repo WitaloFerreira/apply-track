@@ -7,6 +7,9 @@ import { ApplicationService } from "../services/applicationService";
 import StatusConfirmModal from "../components/StatusConfirmModal";
 import EditApplicationModal from "../components/EditApplicationModal";
 import HistoryModal from "../components/HistoryModal";
+import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
+import { PointerSensor, PointerActivationConstraints } from "@dnd-kit/dom";
+import type { ApplicationStatus } from "../types/ApplicationStatus";
 
 function groupByStatus(applications: JobApplication[]) {
   return {
@@ -76,8 +79,8 @@ export default function Dashboard() {
   };
 
   const handleOpenHistory = (application: JobApplication) => {
-    setHistoryApplication(application)
-  }
+    setHistoryApplication(application);
+  };
 
   const handleConfirm = async (notes: string) => {
     if (confirmModal.applicationId !== null) {
@@ -95,6 +98,23 @@ export default function Dashboard() {
         console.error("Erro ao atualizar o status", error);
       } finally {
         setConfirmModal({ isOpen: false, type: null, applicationId: null });
+      }
+    }
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    if (!event.canceled) {
+      const applicationId = Number(event.operation.source?.id);
+      const newStatus = event.operation.target?.id as ApplicationStatus;
+
+      if (applicationId && newStatus) {
+        const currentApp = applications.find((app) => app.id === applicationId);
+
+        if (currentApp && currentApp.status !== newStatus) {
+          ApplicationService.updateStatus(applicationId, newStatus).then(() =>
+            loadApplications()
+          );
+        }
       }
     }
   };
@@ -157,85 +177,98 @@ export default function Dashboard() {
 
         <main className="flex-1 overflow-x-auto p-8">
           <div className="flex gap-6 h-full min-w-300">
-            <Column
-              tag="CAND"
-              title="Candidatou"
-              count={grouped.APPLIED.length}
-              colorTag="text-[#94a3b8]"
-              colorTitle="text-secondary"
-              border="border-secondary"
-              square="bg-[#94a3b8]"
-              applications={grouped.APPLIED}
-              onDelete={handleDelete}
-              onAdvance={handleAdvance}
-              onReject={handleReject}
-              onEdit={handleEdit}
-              onOpenHistory={handleOpenHistory}
-            ></Column>
+            <DragDropProvider
+              sensors={(defaults) => [
+                ...defaults.filter((sensor) => sensor !== PointerSensor),
+                PointerSensor.configure({
+                  activationConstraints: [
+                    // Drag starts after the pointer moves 8px
+                    new PointerActivationConstraints.Distance({ value: 8 }),
+                  ],
+                }),
+              ]}
+              onDragEnd={handleDragEnd}
+            >
+              <Column
+                tag="CAND"
+                title="Candidatou"
+                count={grouped.APPLIED.length}
+                colorTag="text-[#94a3b8]"
+                colorTitle="text-secondary"
+                border="border-secondary"
+                square="bg-[#94a3b8]"
+                applications={grouped.APPLIED}
+                onDelete={handleDelete}
+                onAdvance={handleAdvance}
+                onReject={handleReject}
+                onEdit={handleEdit}
+                onOpenHistory={handleOpenHistory}
+              ></Column>
 
-            <Column
-              tag="ENTV"
-              title="Entrevista"
-              count={grouped.INTERVIEW.length}
-              colorTag="text-[#60a5fa]"
-              colorTitle="text-[#347bd1]"
-              border="border-blue-900/50"
-              square="bg-[#60a5fa]"
-              applications={grouped.INTERVIEW}
-              onDelete={handleDelete}
-              onAdvance={handleAdvance}
-              onReject={handleReject}
-              onEdit={handleEdit}
-              onOpenHistory={handleOpenHistory}
-            ></Column>
+              <Column
+                tag="ENTV"
+                title="Entrevista"
+                count={grouped.INTERVIEW.length}
+                colorTag="text-[#60a5fa]"
+                colorTitle="text-[#347bd1]"
+                border="border-blue-900/50"
+                square="bg-[#60a5fa]"
+                applications={grouped.INTERVIEW}
+                onDelete={handleDelete}
+                onAdvance={handleAdvance}
+                onReject={handleReject}
+                onEdit={handleEdit}
+                onOpenHistory={handleOpenHistory}
+              ></Column>
 
-            <Column
-              tag="TECH"
-              title="Teste Técnico"
-              count={grouped.TECHNICAL_TEST.length}
-              colorTag="text-[#aa5afa]"
-              colorTitle="text-[#7235b0]"
-              border="border-[#aa5afa]"
-              square="bg-[#aa5afa]"
-              applications={grouped.TECHNICAL_TEST}
-              onDelete={handleDelete}
-              onAdvance={handleAdvance}
-              onReject={handleReject}
-              onEdit={handleEdit}
-              onOpenHistory={handleOpenHistory}
-            ></Column>
+              <Column
+                tag="TECH"
+                title="Teste Técnico"
+                count={grouped.TECHNICAL_TEST.length}
+                colorTag="text-[#aa5afa]"
+                colorTitle="text-[#7235b0]"
+                border="border-[#aa5afa]"
+                square="bg-[#aa5afa]"
+                applications={grouped.TECHNICAL_TEST}
+                onDelete={handleDelete}
+                onAdvance={handleAdvance}
+                onReject={handleReject}
+                onEdit={handleEdit}
+                onOpenHistory={handleOpenHistory}
+              ></Column>
 
-            <Column
-              tag="OFRT"
-              title="Oferta"
-              count={grouped.OFFER.length}
-              colorTag="text-[#29f725]"
-              colorTitle="text-[#3bad39]"
-              border="border-[#29f725]"
-              square="bg-[#29f725]"
-              applications={grouped.OFFER}
-              onDelete={handleDelete}
-              onAdvance={handleAdvance}
-              onReject={handleReject}
-              onEdit={handleEdit}
-              onOpenHistory={handleOpenHistory}
-            ></Column>
+              <Column
+                tag="OFRT"
+                title="Oferta"
+                count={grouped.OFFER.length}
+                colorTag="text-[#29f725]"
+                colorTitle="text-[#3bad39]"
+                border="border-[#29f725]"
+                square="bg-[#29f725]"
+                applications={grouped.OFFER}
+                onDelete={handleDelete}
+                onAdvance={handleAdvance}
+                onReject={handleReject}
+                onEdit={handleEdit}
+                onOpenHistory={handleOpenHistory}
+              ></Column>
 
-            <Column
-              tag="RJCT"
-              title="Rejeitado"
-              count={grouped.REJECTED.length}
-              colorTag="text-red-500/80"
-              colorTitle="text-[#a11b1b]"
-              border="border-red-500/80"
-              square="bg-red-500/80"
-              applications={grouped.REJECTED}
-              onDelete={handleDelete}
-              onAdvance={handleAdvance}
-              onReject={handleReject}
-              onEdit={handleEdit}
-              onOpenHistory={handleOpenHistory}
-            ></Column>
+              <Column
+                tag="RJCT"
+                title="Rejeitado"
+                count={grouped.REJECTED.length}
+                colorTag="text-red-500/80"
+                colorTitle="text-[#a11b1b]"
+                border="border-red-500/80"
+                square="bg-red-500/80"
+                applications={grouped.REJECTED}
+                onDelete={handleDelete}
+                onAdvance={handleAdvance}
+                onReject={handleReject}
+                onEdit={handleEdit}
+                onOpenHistory={handleOpenHistory}
+              ></Column>
+            </DragDropProvider>
           </div>
         </main>
       </div>

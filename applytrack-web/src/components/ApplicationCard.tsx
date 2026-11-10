@@ -1,6 +1,7 @@
 import { ExternalLink, Clock, AlertTriangle, X, Pencil } from "lucide-react";
 import { ApplicationStatus } from "../types/ApplicationStatus";
 import type { JobApplication } from "../types/JobApplication";
+import { useDraggable, useDragOperation } from "@dnd-kit/react";
 
 interface ApplicationCardProps {
   application: JobApplication;
@@ -63,12 +64,16 @@ export default function ApplicationCard({
   };
 
   const { color, border, nextText } = getStatusConfig(application.status);
+  const { ref } = useDraggable({ id: application.id });
+  const { source } = useDragOperation();
+  const isDragging = source?.id === application.id;
 
   return (
     <>
       <div
+        ref={ref}
         onClick={() => onOpenHistory(application)}
-        className={`group flex flex-col bg-[#0f0f13] border ${border} rounded-sm transition-colors hover:border-opacity-100 overflow-hidden hover:cursor-pointer`}
+        className={`group flex flex-col bg-[#0f0f13] border ${border} rounded-sm transition-colors hover:border-opacity-100 overflow-hidden ${isDragging ? 'opacity-30' : ''}`}
       >
         {application.hasFollowUp && (
           <div className="bg-[#1f1a10] text-yellow-600 text-xs p-2.5 border-b border-yellow-900/50 flex items-center gap-2">

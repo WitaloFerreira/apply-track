@@ -20,7 +20,7 @@ export const ApplicationService = {
     },
 
     updateStatus: async (id: number, status: ApplicationStatus, notes?: string) => {
-        const response = await api.patch<JobApplication>(`/applications/${id}`, { status, notes });
+        const response = await api.patch<JobApplication>(`/applications/${id}/status`, { status, notes });
         return response.data;
     },
 

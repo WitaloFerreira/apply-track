@@ -1,5 +1,6 @@
 import type { JobApplication } from "../types/JobApplication";
 import ApplicationCard from "./ApplicationCard";
+import { useDroppable } from "@dnd-kit/react";
 
 interface ColumnProps {
   tag: string;
@@ -18,6 +19,14 @@ interface ColumnProps {
 
 }
 
+const tagToStatus: Record<string, string> = {
+  CAND: "APPLIED",
+  ENTV: "INTERVIEW",
+  TECH: "TECHNICAL_TEST",
+  OFRT: "OFFER",
+  RJCT: "REJECTED"
+};
+
 export default function Column({
   tag,
   title,
@@ -34,8 +43,11 @@ export default function Column({
   onEdit
   
 }: ColumnProps) {
+
+  const { ref } = useDroppable({ id: tagToStatus[tag] })
+
   return (
-    <div className="flex flex-col flex-1 min-w-64">
+    <div ref={ref} className="flex flex-col flex-1 min-w-64">
       <div
         className={`flex justify-between items-center pb-2 mb-4 border-b ${border}`}
       >
