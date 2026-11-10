@@ -12,10 +12,10 @@ export default function AuthButton({ children, icon, onClick}: ButtonProps) {
       <button
         type="submit"
         onClick={onClick}
-        className={`w-42 mt-2 bg-neon hover:bg-[#b3e600] text-black font-semibold py-3 px-4 transition-colors duration-200 text-sm flex items-center justify-center gap-2`}
+        className={` w-12 md:w-42 mt-2 bg-neon hover:bg-[#b53f04] hover:cursor-pointer text-black font-semibold py-3 px-4 transition-colors duration-200 text-sm flex items-center justify-center gap-2`}
       >
         {icon}
-        {children}
+        <span className="hidden md:inline">{children}</span>
       </button>
     </>
   );

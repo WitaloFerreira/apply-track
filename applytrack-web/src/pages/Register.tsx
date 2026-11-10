@@ -41,7 +41,7 @@ export default function Register() {
 
   return (
     <>
-      <main className="min-h-screen bg-grid flex flex-col items-center justify-center p-4">
+      <main className="min-h-screen flex flex-col items-center justify-start md:justify-center py-10 px-4 bg-background">
         <AuthHeader />
         <div className="max-w-sm w-full bg-container border border-white/5 roundend-md p-8 shadow-2xl">
           <div>
@@ -112,7 +112,7 @@ export default function Register() {
             <span className="text-neutral-500 text-sm">Já tem conta? </span>
             <Link
               to="/login"
-              className="text-neon text-sm font-semibold hover:underline"
+              className="text-[#60a5fa] text-sm font-semibold hover:underline"
             >
               Entrar
             </Link>

@@ -8,7 +8,7 @@ interface AuthButtonProps {
 export default function AuthButton({
   children,
   bgColor = "bg-neon",
-  bgHover = "hover:bg-[#b3e600]",
+  bgHover = "hover:bg-[#b53f04]",
   hasIcon = false,
 }: AuthButtonProps) {
   return (

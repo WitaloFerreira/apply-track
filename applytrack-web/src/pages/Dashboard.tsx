@@ -175,7 +175,7 @@ export default function Dashboard() {
           />
         )}
 
-        <main className="flex-1 overflow-x-auto p-8">
+        <main className="flex-1 overflow-x-auto px-4 py-6">
           <div className="flex gap-6 h-full min-w-300">
             <DragDropProvider
               sensors={(defaults) => [
@@ -269,6 +269,7 @@ export default function Dashboard() {
                 onOpenHistory={handleOpenHistory}
               ></Column>
             </DragDropProvider>
+            <div className="w-1 shrink-0" aria-hidden="true" />
           </div>
         </main>
       </div>
