@@ -29,12 +29,12 @@ export const ApplicationService = {
     },
 
     advanceStatus: async (id: number, notes?: string) => {
-        const response = await api.patch<JobApplication>(`/applications/${id}/advance`, notes ?  { notes } : null);
+        const response = await api.patch<JobApplication>(`/applications/${id}/advance`, { notes: notes || undefined });
         return response.data;
     },
 
     reject: async (id: number, notes?: string) => {
-        const response = await api.patch<JobApplication>(`/applications/${id}/reject`, notes ?  { notes } : null);
+        const response = await api.patch<JobApplication>(`/applications/${id}/reject`, { notes: notes || undefined });
         return response.data;
     },
 

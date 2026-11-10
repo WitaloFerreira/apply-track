@@ -73,7 +73,7 @@ export default function ApplicationCard({
       <div
         ref={ref}
         onClick={() => onOpenHistory(application)}
-        className={`group flex flex-col bg-[#0f0f13] border ${border} rounded-sm transition-colors hover:border-opacity-100 overflow-hidden ${isDragging ? 'opacity-30' : ''}`}
+        className={`group flex flex-col h-auto bg-[#0f0f13] border ${border} rounded-sm transition-colors hover:border-opacity-100 overflow-hidden ${isDragging ? 'opacity-30' : ''}`}
       >
         {application.hasFollowUp && (
           <div className="bg-[#1f1a10] text-yellow-600 text-xs p-2.5 border-b border-yellow-900/50 flex items-center gap-2">
@@ -130,7 +130,7 @@ export default function ApplicationCard({
             </div>
           </div>
 
-          <div className="hidden group-hover:flex flex-col gap-2 mt-2">
+          <div className="flex flex-col gap-4 mt-2 xl:hidden xl:group-hover:flex">
             {notes && (
               <p className="text-zinc-400 text-sm leading-relaxed line-clamp-3">
                 {notes}
