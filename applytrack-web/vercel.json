@@ -1,0 +1,6 @@
+{
+    "rewrites": [
+        { "source": "/api/:path*", "destination": "https://applytrack-api-cjc9.onrender.com/:path*"},
+        { "source": "/(.*)", "destination": "/index.html" }
+    ]
+}
