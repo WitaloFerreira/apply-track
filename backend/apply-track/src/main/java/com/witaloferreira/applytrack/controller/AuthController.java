@@ -5,6 +5,7 @@ import com.witaloferreira.applytrack.dto.user.UserRequest;
 import com.witaloferreira.applytrack.dto.user.UserResponse;
 import com.witaloferreira.applytrack.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,11 @@ import java.net.URI;
 @RequestMapping("/auth")
 public class AuthController {
     private final UserService userService;
+
+    @Value("${app.cookie.secure}")
+    private boolean cookieSecure;
+    @Value("${app.cookie.same-site}")
+    private String cookieSameSite;
 
     public AuthController(UserService userService) {
         this.userService = userService;
@@ -36,7 +42,8 @@ public class AuthController {
 
         ResponseCookie cookie = ResponseCookie.from("token_jwt", token)
                 .httpOnly(true)
-                .secure(false) // pfv lembrar de mudar quando subir pra produção
+                .secure(cookieSecure) // pfv lembrar de mudar quando subir pra produção
+                .sameSite(cookieSameSite)
                 .path("/")
                 .maxAge(3600)
                 .build();
@@ -57,7 +64,8 @@ public class AuthController {
         // cria o mesmo cookie do login, mas com tempo de vida 0
         ResponseCookie cookie = ResponseCookie.from("token_jwt", "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
+                .sameSite(cookieSameSite)
                 .path("/")
                 .maxAge(0) // <-- 0 segundos faz o navegador deletar o cookie na hora
                 .build();
